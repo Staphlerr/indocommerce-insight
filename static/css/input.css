@@ -1,0 +1,26 @@
+@import "tailwindcss";
+@source "../../templates";
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", sans-serif;
+  --color-ink: #17243b;
+  --color-muted: #8290a5;
+  --color-brand: #5758e8;
+}
+
+@layer base {
+  body { @apply bg-[#f6f8fc] text-ink antialiased; }
+  button, input, select { @apply outline-none; }
+  canvas[data-chart] { max-width: 100%; }
+}
+
+@layer components {
+  .panel { @apply rounded-[22px] border border-[#e9edf5] bg-white shadow-[0_8px_32px_rgba(36,55,87,0.035)]; }
+  .panel-heading { @apply text-[15px] font-semibold tracking-[-0.02em] text-ink; }
+  .subtle { @apply text-sm text-[#8b97a9]; }
+  .nav-link { @apply flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-[#8c99ad] transition hover:bg-[#f2f3ff] hover:text-brand; }
+  .nav-link-active { @apply bg-[#efefff] font-semibold text-brand; }
+  .filter-control { @apply h-10 rounded-xl border border-[#e7ebf3] bg-white px-3 text-sm text-[#637087]; }
+  .table-head { @apply bg-[#fafbfe] text-left text-[11px] font-semibold uppercase tracking-[0.09em] text-[#9aa6b8]; }
+  .table-cell { @apply whitespace-nowrap border-t border-[#f0f2f7] px-5 py-4 text-sm text-[#56657b]; }
+}

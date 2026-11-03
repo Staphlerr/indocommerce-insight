@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Overview{% endblock %}{% block page_title %}Overview{% endblock %}{% block page_subtitle %}A snapshot of sales performance across your commerce operations.{% endblock %}
+{% block content %}
+  {% include "components/kpi_cards.html" %}
+  <div class="mt-5 grid gap-5 xl:grid-cols-[1.55fr_1fr]">
+    <div>{% with chart_title="Monthly sales trend" chart_subtitle="Revenue in millions of rupiah · sample year" chart_type="line" chart_source="monthly-sales" %}{% include "components/chart_panel.html" %}{% endwith %}</div>
+    <div>{% with chart_title="Payment methods" chart_subtitle="Share of orders by payment type" chart_type="doughnut" chart_source="payments" %}{% include "components/chart_panel.html" %}{% endwith %}</div>
+  </div>
+  <div class="mt-5 grid gap-5 xl:grid-cols-[1fr_1.55fr]">
+    <div>{% with chart_title="Order status" chart_subtitle="Distribution of order outcomes" chart_type="bar" chart_source="statuses" %}{% include "components/chart_panel.html" %}{% endwith %}</div>
+    <section class="panel overflow-hidden"><div class="flex items-center justify-between px-6 py-5"><div><h2 class="panel-heading">Recent transactions</h2><p class="mt-1 subtle">Latest sample activity</p></div><a href="{% url 'transactions:list' %}" class="text-xs font-semibold text-brand hover:underline">View all →</a></div><div class="overflow-x-auto"><table class="w-full"><thead><tr class="table-head"><th class="px-5 py-3">Order ID</th><th class="px-5 py-3">Province</th><th class="px-5 py-3">Amount</th><th class="px-5 py-3">Status</th></tr></thead><tbody>{% for row in demo.recent %}<tr><td class="table-cell font-semibold text-ink">{{ row.id }}</td><td class="table-cell">{{ row.customer }}</td><td class="table-cell">{{ row.amount }}</td><td class="table-cell">{% include "components/status_badge.html" %}</td></tr>{% endfor %}</tbody></table></div></section>
+  </div>
+  {{ demo.monthly_sales|json_script:"monthly-sales" }}{{ demo.payments|json_script:"payments" }}{{ demo.statuses|json_script:"statuses" }}
+{% endblock %}

@@ -1,0 +1,1 @@
+<span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold {% if row.status == 'Completed' %}bg-[#e9f8f1] text-[#3aa77b]{% elif row.status == 'Canceled' %}bg-[#fff0f2] text-[#de7889]{% elif row.status == 'Shipped' %}bg-[#e9f6fb] text-[#55a9c0]{% else %}bg-[#fff6e8] text-[#c5954d]{% endif %}">{{ row.status }}</span>

@@ -1,0 +1,34 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fc">
+  <title>{% block title %}Overview{% endblock %} · IndoCommerce Insight</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/output.css' %}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
+  <script src="{% static 'js/dashboard.js' %}" defer></script>
+</head>
+<body class="min-h-screen">
+  <div class="fixed inset-0 z-30 hidden bg-slate-950/35 lg:hidden" data-menu-shade></div>
+  {% include "components/sidebar.html" %}
+  <div class="lg:pl-[260px]">
+    {% include "components/navbar.html" %}
+    <main class="mx-auto max-w-[1600px] px-5 pb-12 pt-8 sm:px-8 lg:px-10">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div class="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9da9bc]"><span class="h-1.5 w-1.5 rounded-full bg-[#6665ed]"></span> Analytics workspace</div>
+          <h1 class="text-[28px] font-bold tracking-[-0.045em] text-ink sm:text-[32px]">{% block page_title %}{% endblock %}</h1>
+          <p class="mt-2 text-sm text-[#8a97aa]">{% block page_subtitle %}{% endblock %}</p>
+        </div>
+        <span class="inline-flex items-center gap-2 rounded-full border border-[#dfddff] bg-[#f0efff] px-3 py-1.5 text-xs font-semibold text-[#6260d8]"><span class="h-1.5 w-1.5 rounded-full bg-[#7774ee]"></span> Demo Data</span>
+      </div>
+      {% block content %}{% endblock %}
+      <footer class="mt-10 flex flex-wrap items-center justify-between gap-2 text-xs text-[#a2adbc]"><span>© 2025 IndoCommerce Insight</span><span>Sample figures for interface preview only · No live database connected</span></footer>
+    </main>
+  </div>
+</body>
+</html>

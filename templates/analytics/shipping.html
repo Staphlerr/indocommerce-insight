@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Shipping & payment{% endblock %}{% block page_title %}Shipping & payment{% endblock %}{% block page_subtitle %}Monitor delivery costs, discounts, and order cancellations.{% endblock %}
+{% block content %}
+  {% include "components/kpi_cards.html" %}
+  <div class="mt-5 grid gap-5 xl:grid-cols-2"><div>{% with chart_title="Shipping methods" chart_subtitle="Order share by delivery option" chart_type="doughnut" chart_source="methods" %}{% include "components/chart_panel.html" %}{% endwith %}</div><div>{% with chart_title="Shipping discounts" chart_subtitle="Monthly discounts · millions of rupiah" chart_type="bar" chart_source="discounts" %}{% include "components/chart_panel.html" %}{% endwith %}</div></div>
+  <section class="panel mt-5 p-6"><h2 class="panel-heading">Order cancellation statistics</h2><p class="mt-1 subtle">Share of canceled orders by reason · sample</p><div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{% for reason in demo.cancellations %}<div class="rounded-2xl border border-[#edf0f6] bg-[#fcfdff] p-5"><div class="text-2xl font-bold tracking-tight text-ink">{{ reason.share }}%</div><div class="mt-1 text-sm text-[#8491a5]">{{ reason.reason }}</div><div class="mt-4 h-1.5 rounded-full bg-[#ececff]"><div class="h-full rounded-full bg-[#7778ef]" style="width: {{ reason.share }}%"></div></div></div>{% endfor %}</div></section>
+  {{ demo.methods|json_script:"methods" }}{{ demo.discounts|json_script:"discounts" }}
+{% endblock %}
