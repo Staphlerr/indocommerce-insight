@@ -8,7 +8,10 @@ static/css/output.css
 staticfiles/
 data/raw/*
 !data/raw/.gitkeep
+data/processed/
+logs/
 reports/dataset_profile.md
+reports/etl_report.md
+reports/etl_validation.json
 .pytest_cache/
 .DS_Store
-data/

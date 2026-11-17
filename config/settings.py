@@ -60,7 +60,7 @@ TEMPLATES = [{
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# Local development only. TiDB will replace this in a later milestone.
+# Local development only. CockroachDB will replace this in a later milestone.
 DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
 AUTH_PASSWORD_VALIDATORS = []
 LANGUAGE_CODE = "en-us"
