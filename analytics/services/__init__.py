@@ -1,1 +1,1 @@
-"""Future analytical query services (TiDB/TiFlash) live here."""
+"""Future CockroachDB analytical query services live here."""

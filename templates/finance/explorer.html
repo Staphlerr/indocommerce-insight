@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ finance_title }}{% endblock %}
+{% block page_title %}{{ finance_title }}{% endblock %}
+{% block page_subtitle %}{{ finance_subtitle }}{% endblock %}
+{% block content %}
+{% if finance_error %}
+<section class="panel p-6" role="alert"><h2 class="panel-heading">Live data unavailable</h2><p class="mt-3 text-sm text-slate-600">The financial database could not be queried. Check that both the wstunnel and SQL tunnel are running and that the selected database contains users, cards, and transactions.</p><p class="mt-3 text-sm text-slate-600">Run <code>python manage.py check_cockroach --tables --diagnose</code> in your terminal for connection details.</p></section>
+{% else %}
+<section class="panel mb-5 flex flex-wrap items-center justify-between gap-4 p-5">
+  <div><p class="text-sm font-semibold text-ink">Live window: {{ finance.count }} rows, ordered by transaction ID descending</p><p class="mt-1 subtle">All charts and metrics describe these rows only. Amounts retain their signs and source units. ID order does not guarantee date order.</p></div>
+  <form method="get" class="flex items-center gap-2"><label for="window-size" class="text-xs text-slate-600">Window</label><select id="window-size" name="limit" class="filter-control">{% for size in window_sizes %}<option value="{{ size }}" {% if size == window_limit %}selected{% endif %}>{{ size }} rows</option>{% endfor %}</select><button class="filter-control font-semibold text-brand" type="submit">Load latest IDs</button></form>
+</section>
+{% with demo=finance %}{% include "components/kpi_cards.html" %}{% endwith %}
+{% if finance.count %}
+{% if active_page == 'overview' or active_page == 'sales' %}
+<div class="mt-5 grid gap-5 xl:grid-cols-2">
+  {% with chart_title="Net amount by recorded date" chart_subtitle="Signed sum in the loaded ID window; dataset units" chart_type="line" chart_source="finance-daily" %}{% include "components/chart_panel.html" %}{% endwith %}
+  {% with chart_title="Merchant category codes" chart_subtitle="Transaction counts; top 8 codes plus Other" chart_type="bar" chart_source="finance-categories" %}{% include "components/chart_panel.html" %}{% endwith %}
+</div>
+{% endif %}
+{% if active_page == 'overview' or active_page == 'shipping' %}
+<div class="mt-5 grid gap-5 xl:grid-cols-2">
+  {% with chart_title="Card brands" chart_subtitle="Transaction counts in the loaded window" chart_type="doughnut" chart_source="finance-brands" %}{% include "components/chart_panel.html" %}{% endwith %}
+  {% with chart_title="Recorded channels" chart_subtitle="Values from the use_chip field" chart_type="bar" chart_source="finance-methods" %}{% include "components/chart_panel.html" %}{% endwith %}
+</div>
+{% endif %}
+{% if active_page == 'sales' %}
+<section class="panel mt-5 p-6"><h2 class="panel-heading">Most frequent merchants in this window</h2><div class="mt-4 grid gap-3 sm:grid-cols-2">{% for merchant in finance.merchants %}<div class="rounded-lg border border-slate-100 p-3 text-sm">Merchant <strong>{{ merchant.id }}</strong><span class="float-right text-slate-500">{{ merchant.count }} records</span></div>{% endfor %}</div></section>
+{% endif %}
+<section class="panel mt-5 overflow-hidden"><div class="px-6 py-5"><h2 class="panel-heading">Loaded transactions</h2><p class="mt-1 subtle">Card and client IDs are references. A blank errors field does not prove payment completion or absence of fraud.</p></div>
+<div class="overflow-x-auto"><table class="w-full"><thead><tr class="table-head"><th class="px-5 py-3">ID / Date</th><th class="px-5 py-3">Client / Card ID</th><th class="px-5 py-3">Brand / Type</th><th class="px-5 py-3">Amount</th><th class="px-5 py-3">Merchant / MCC</th><th class="px-5 py-3">City / State</th><th class="px-5 py-3">Channel</th><th class="px-5 py-3">Error text present</th></tr></thead><tbody>
+{% for row in finance.rows %}<tr><td class="table-cell"><strong class="text-ink">{{ row.id }}</strong><div class="mt-1 text-xs">{{ row.date|date:"Y-m-d H:i" }}</div></td><td class="table-cell">{{ row.client_id }} / {{ row.card_id }}</td><td class="table-cell">{{ row.brand }}<div class="mt-1 text-xs">{{ row.card_type }}</div></td><td class="table-cell font-semibold text-ink">{{ row.amount }}</td><td class="table-cell">{{ row.merchant_id }}<div class="mt-1 text-xs">MCC {{ row.mcc|default_if_none:"Unknown" }}</div></td><td class="table-cell">{{ row.city }}<div class="mt-1 text-xs">{{ row.state }}</div></td><td class="table-cell">{{ row.method }}</td><td class="table-cell">{% if row.has_error %}<span class="rounded-full bg-rose-50 px-3 py-1 text-xs text-rose-700">Yes</span>{% else %}<span class="text-xs text-slate-500">No</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% else %}<section class="panel mt-5 p-6"><h2 class="panel-heading">No transactions in this ID window</h2><p class="mt-2 subtle">The query succeeded but returned no rows.</p></section>{% endif %}
+<div class="mt-5 flex items-center justify-between text-sm"><a class="font-semibold text-brand" href="?limit={{ window_limit }}">Latest IDs</a>{% if next_cursor != None %}<a class="font-semibold text-brand" href="?limit={{ window_limit }}&amp;before_id={{ next_cursor }}">Older IDs &rarr;</a>{% endif %}</div>
+{{ finance.daily|json_script:"finance-daily" }}{{ finance.categories|json_script:"finance-categories" }}{{ finance.brands|json_script:"finance-brands" }}{{ finance.methods|json_script:"finance-methods" }}
+{% endif %}
+{% endblock %}
