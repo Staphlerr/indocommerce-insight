@@ -1,21 +1,10 @@
-"""Local-first settings. Future database configuration belongs here."""
+"""Django settings with opt-in CockroachDB connectivity."""
 
 import os
-from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-
-
-def load_local_env(path: Path) -> None:
-    """Load simple KEY=VALUE pairs without requiring a runtime dependency."""
-    if not path.is_file():
-        return
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+from .database import cockroach_database_config
+from .environment import BASE_DIR, load_local_env
 
 
 load_local_env(BASE_DIR / ".env")
@@ -60,8 +49,17 @@ TEMPLATES = [{
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# Local development only. CockroachDB will replace this in a later milestone.
 DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
+COCKROACH_DATABASE_URL = os.getenv("COCKROACH_DATABASE_URL", "").strip()
+if COCKROACH_DATABASE_URL:
+    try:
+        DATABASES["default"] = cockroach_database_config(
+            COCKROACH_DATABASE_URL,
+            allow_insecure_local=os.getenv("COCKROACH_ALLOW_INSECURE_LOCAL", "false").lower() in {"1", "true", "yes"},
+        )
+    except ValueError as exc:
+        raise ImproperlyConfigured(str(exc)) from None
+DISABLE_COCKROACHDB_TELEMETRY = True
 AUTH_PASSWORD_VALIDATORS = []
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "Asia/Jakarta"

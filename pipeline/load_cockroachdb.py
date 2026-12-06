@@ -1,4 +1,4 @@
-"""Explicit, TLS-only CockroachDB CSV loader. Never called by run_etl."""
+"""Explicit CockroachDB CSV loader. Never called by run_etl."""
 
 from __future__ import annotations
 
@@ -10,9 +10,10 @@ import os
 from pathlib import Path
 import time
 from typing import Any, Callable
-from urllib.parse import parse_qs, urlsplit
 from uuid import UUID
 
+from config.database import cockroach_database_config
+from config.environment import load_local_env
 from .run_etl import CSV_COLUMNS, ROOT
 
 
@@ -77,10 +78,10 @@ def validate_csvs(input_dir: Path) -> dict[str, list[dict[str, Any]]]:
 
 
 def _validate_tls_url(url: str) -> None:
-    parsed = urlsplit(url)
-    mode = parse_qs(parsed.query).get("sslmode", [None])[0]
-    if parsed.scheme not in {"postgres", "postgresql"} or not parsed.hostname or mode != "verify-full":
-        raise ValueError("COCKROACH_DATABASE_URL must be a PostgreSQL URI with sslmode=verify-full")
+    cockroach_database_config(
+        url,
+        allow_insecure_local=os.getenv("COCKROACH_ALLOW_INSECURE_LOCAL", "false").lower() in {"1", "true", "yes"},
+    )
 
 
 def run_loader(
@@ -109,8 +110,12 @@ def run_loader(
         except ImportError as exc:
             raise RuntimeError("Install requirements-db.txt before --execute") from exc
         connect = psycopg.connect
+    connection_options = cockroach_database_config(
+        url,
+        allow_insecure_local=os.getenv("COCKROACH_ALLOW_INSECURE_LOCAL", "false").lower() in {"1", "true", "yes"},
+    )["OPTIONS"]
     for attempt in range(3):
-        connection = connect(url)
+        connection = connect(url, connect_timeout=connection_options["connect_timeout"])
         try:
             with connection.transaction():
                 with connection.cursor() as cursor:
@@ -139,9 +144,10 @@ def main() -> int:
     parser.add_argument("--input-dir", type=Path, default=ROOT / "data" / "processed")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-run", action="store_true", help="Validate CSV files; never open a database connection")
-    mode.add_argument("--execute", action="store_true", help="Explicitly upsert to a TLS-verified CockroachDB")
+    mode.add_argument("--execute", action="store_true", help="Explicitly upsert to the configured CockroachDB")
     parser.add_argument("--batch-size", type=int, default=500)
     args = parser.parse_args()
+    load_local_env()
     try:
         result = run_loader(args.input_dir, execute=args.execute, batch_size=args.batch_size)
     except (ValueError, RuntimeError, OSError, InvalidOperation) as exc:
