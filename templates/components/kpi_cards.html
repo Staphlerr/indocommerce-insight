@@ -1,5 +1,1 @@
-<div class="grid gap-4 sm:grid-cols-2 {% if demo.kpis|length == 3 %}xl:grid-cols-3{% else %}xl:grid-cols-4{% endif %}">
-  {% for card in demo.kpis %}
-  <article class="panel p-5"><div class="flex items-start justify-between"><span class="text-[13px] font-medium text-[#8e9bae]">{{ card.label }}</span><span class="grid h-9 w-9 place-items-center rounded-xl {% if card.tone == 'rose' %}bg-[#fff0f2] text-[#e7798a]{% elif card.tone == 'sky' %}bg-[#e9f8fa] text-[#5ab8c4]{% elif card.tone == 'violet' %}bg-[#f2efff] text-[#9c82e5]{% else %}bg-[#eeeeff] text-brand{% endif %} text-lg">{{ card.icon }}</span></div><div class="mt-4 text-[25px] font-bold tracking-[-0.045em] text-ink">{{ card.value }}</div><div class="mt-2 text-xs font-medium text-[#8f9bb0]">{{ card.change }} <span class="ml-1 text-[#b2bdcb]">· sample</span></div></article>
-  {% endfor %}
-</div>
+<div class="metric-strip">{% for card in demo.kpis %}<article class="metric"><div class="metric-label">{{ card.label }}</div><div class="metric-value">{{ card.value }}</div><div class="metric-note">{{ card.change }}</div></article>{% endfor %}</div>

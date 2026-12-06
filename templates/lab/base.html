@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ lab_title }}{% endblock %}
+{% block page_title %}{{ lab_title }}{% endblock %}
+{% block page_subtitle %}{{ lab_description }}{% endblock %}
+{% block content %}
+{% if lab_error %}<div class="notice notice-error" role="alert">{{ lab_error }}</div>{% endif %}
+{% block lab_content %}{% endblock %}
+{% endblock %}

@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     "dashboard",
     "analytics",
     "transactions",
+    "cockroach_lab",
 ]
 
 MIDDLEWARE = [
@@ -69,3 +70,4 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+COCKROACH_LAB_RUNNER_ENABLED = os.getenv("COCKROACH_LAB_RUNNER_ENABLED", "true").lower() in {"1", "true", "yes"}

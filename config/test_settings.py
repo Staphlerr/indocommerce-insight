@@ -9,3 +9,4 @@ os.environ["COCKROACH_ALLOW_INSECURE_LOCAL"] = "false"
 from .settings import *  # noqa: E402,F403
 
 DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
+COCKROACH_LAB_RUNNER_ENABLED = False

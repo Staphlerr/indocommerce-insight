@@ -26,6 +26,7 @@ param(
     [ValidateSet('IPv4', 'IPv6', 'Auto')]
     [string]$AddressFamily = 'IPv4',
     [switch]$SshVerbose,
+    [switch]$LoadBalance,
     [ValidatePattern('^[a-zA-Z0-9_][a-zA-Z0-9_-]*$')]
     [string]$SshUser = 'banjut',
     [ValidatePattern('^[a-zA-Z0-9][a-zA-Z0-9_.-]*$')]
@@ -57,10 +58,16 @@ $relayName = 'indocommerce-sql-relay-' + [Guid]::NewGuid().ToString('N').Substri
 $relayScriptPath = Join-Path $PSScriptRoot 'cockroach_relay.sh'
 if (!(Test-Path -LiteralPath $relayScriptPath)) { throw 'Missing scripts/cockroach_relay.sh' }
 $relayScript = [System.IO.File]::ReadAllText($relayScriptPath).Replace("`r", '')
+$haproxyConfig = ''
+if ($LoadBalance) {
+    $configPath = Join-Path $PSScriptRoot 'haproxy-lab.cfg'
+    $haproxyConfig = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes([System.IO.File]::ReadAllText($configPath).Replace("`r", '')))
+}
 function Get-RelayRemoteCommand {
     param([ValidateSet('start', 'hold')][string]$Phase)
     # All interpolated values have restricted character sets or integer validation.
-    $remoteScript = "PHASE='$Phase'`nRELAY_NAME='$relayName'`nTARGET_CONTAINER='$ContainerName'`nTARGET_NETWORK='$ContainerNetwork'`nREMOTE_PORT='$RemotePort'`nSQL_PORT='$SqlPort'`n" + $relayScript
+    $mode = if ($LoadBalance) { 'haproxy' } else { 'socat' }
+    $remoteScript = "PHASE='$Phase'`nRELAY_NAME='$relayName'`nTARGET_CONTAINER='$ContainerName'`nTARGET_NETWORK='$ContainerNetwork'`nREMOTE_PORT='$RemotePort'`nSQL_PORT='$SqlPort'`nRELAY_MODE='$mode'`nHAPROXY_CONFIG='$haproxyConfig'`n" + $relayScript
     $encodedScript = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($remoteScript))
     # Base64 avoids nested PowerShell/Windows/OpenSSH/POSIX quoting and CRLF issues.
     return "printf %s $encodedScript | base64 -d | sh"
@@ -70,6 +77,7 @@ if ($SshHost -in @('localhost', '127.0.0.1')) {
     Write-Host 'Keep the Docker wstunnel terminal running while this script connects through its local SSH port.'
 }
 Write-Host "Starting temporary relay $relayName in Podman network $ContainerNetwork."
+if ($LoadBalance) { Write-Host 'Load-balanced mode: cockroach1 through cockroach7, readiness check on port 8080.' }
 if ($RemotePort -eq 0) {
     Write-Host 'Podman will allocate an unused server port automatically.'
 } else {
