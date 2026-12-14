@@ -15,4 +15,4 @@ COPY . .
 COPY --from=css /app/static/css/output.css static/css/output.css
 
 EXPOSE 8000
-CMD ["-m", "gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000", "--workers", "4", "--threads", "16"]
+CMD ["-m", "gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000", "--workers", "12", "--threads", "24"]
